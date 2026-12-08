@@ -1,0 +1,31 @@
+name: F&O Uptrend Scanner
+
+on:
+  schedule:
+    - cron: "30 14 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run-scanner:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pandas requests
+      - run: python fno_uptrend_scanner.py
+      - name: Save CSV with date
+        run: |
+          mkdir -p results
+          cp fno_uptrend_scanner.csv results/fno_$(TZ=Asia/Kolkata date +%F).csv
+      - name: Commit result
+        run: |
+          git config user.name "scanner-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add results
+          git commit -m "Scanner result" || echo "nothing to commit"
+          git push
