@@ -55,7 +55,7 @@ def get_bhavcopy(day):
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         df = pd.read_csv(z.open(z.namelist()[0]))
     df = df[df["SctySrs"] == "EQ"]
-    return df.set_index("TckrSymb")["clspric"]
+    return df.set_index("TckrSymb")["ClsPric"]
 
 
 def get_nifty_close(day):
